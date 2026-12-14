@@ -143,13 +143,13 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
   function showWhen() {
     const w = state && state.pickupDate ? pickupWhen() : '';
     document.querySelectorAll('#when,[data-when]').forEach(el => {
-      const t = w && el.id === 'when' ? 'לאיסוף ' + w : w;
-      if (el.textContent !== t) el.textContent = t;
+      const t = el.id !== 'when' ? w : w && state.status !== 'closed' ? 'לאיסוף ' + w : '';
+      if (el.textContent !== t || el.firstElementChild) el.textContent = t;
     });
   }
 
   function render() {
-    document.getElementById('pickup').textContent = state.pickupDate ? 'מחוץ ל' + state.place : (state.pickup || '');
+    document.getElementById('pickup').textContent = state.status === 'closed' ? '' : state.pickupDate ? 'מחוץ ל' + state.place : (state.pickup || '');
     showWhen();
     const note = state.note ? '<div class="note">' + esc(state.note) + '</div>' : '';
     const m = mine();
@@ -261,7 +261,7 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
   function check() {
     if (document.hidden || !state || sending) return;
     getState().then(s => {
-      if (!sending && (s.status !== state.status || s.round !== state.round)) apply(s);
+      if (!sending && (s.status !== state.status || s.round !== state.round || s.pickupDate !== state.pickupDate || s.pickupTime !== state.pickupTime)) apply(s);
     }).catch(() => {});
   }
   state = savedState();

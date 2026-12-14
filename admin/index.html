@@ -76,7 +76,7 @@ li.x .who,li.x .meta{text-decoration:line-through;opacity:.6}
       <input id="openAt" type="datetime-local" style="margin-top:8px;display:none">
       <button class="main" id="openBtn">פתיחת ההזמנות</button>
       <div class="err" id="ferr"></div>
-      <p class="small">פתיחה חדשה מתחילה סבב חדש: המלאי מתאפס, וההזמנות הקודמות נשארות בגיליון.</p>
+      <p class="small">פתיחה חדשה מתחילה סבב חדש: המלאי מתאפס, וההזמנות הקודמות נשארות בגיליון. ההזמנות נסגרות לבד במועד האיסוף.</p>
     </form>
   </div>
 
@@ -164,7 +164,8 @@ li.x .who,li.x .meta{text-decoration:line-through;opacity:.6}
           '<input id="pt" type="time" aria-label="שעת האיסוף" value="' + esc(s.pickupTime || '10:00') + '"></div>' +
           '<div class="row" style="margin-top:8px"><button data-a="pickSave">שמירה</button><button data-a="pickCancel">ביטול</button></div>';
       }
-      h += '<div class="row" style="margin:12px 0"><button data-a="add">+ עוד ככר</button>' + (s.closed ? '' : '<button data-a="close">סגירה עכשיו</button>') + '</div>';
+      if (st === 'closed' && !s.closed) h += '<p class="small" style="margin:8px 0 0">ההזמנות נסגרו לבד במועד האיסוף. כדי לפתוח אותן שוב, משנים את המועד.</p>';
+      h += '<div class="row" style="margin:12px 0"><button data-a="add">+ עוד ככר</button>' + (st === 'closed' ? '' : '<button data-a="close">סגירה עכשיו</button>') + '</div>';
       h += orders.length ? '<ul>' + orders.map(o =>
         '<li class="' + (o.cancelled ? 'x' : '') + '"><div><div class="who">' + esc(o.name) + ' · ' + o.qty + (o.sliced ? ' · פרוס' : '') + '</div><div class="meta">' + esc(o.contact) + ' · ' + esc(when(o.time)) + '</div></div>' +
         (o.cancelled ? '<span class="small">בוטל</span>' : '<button data-cancel="' + o.row + '">ביטול</button>') + '</li>').join('') + '</ul>'
