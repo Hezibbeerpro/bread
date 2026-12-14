@@ -14,6 +14,12 @@
 <meta property="og:image" content="https://bread.hezibeer.co.il/bread.jpg">
 <meta property="og:image:width" content="672">
 <meta property="og:image:height" content="353">
+<script>
+  // הבקשה ל-Google יוצאת ראשונה, לפני הגופנים והעיצוב, כי היא החלק האיטי
+  const API = 'https://script.google.com/macros/s/AKfycbyxYLBPy6y46EHOfEVEkCA7cJ8bAwRqlhBEg7Qtk3ISClvJM3BkmdOChgWc8g3QPf5v/exec';
+  let firstState = fetch(API + '?api=state', { cache: 'no-store' });
+  firstState.catch(() => {});
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -58,6 +64,9 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
 .store[open] summary::after{content:'−'}
 .store ul{margin:0;padding:0 18px 14px 0;font-size:15px;color:var(--soft)}
 .store li{margin-bottom:8px}.store b{color:var(--ink);font-weight:500}
+.sk{border-radius:12px;background:#efe4d3;animation:sk 1.2s ease-in-out infinite alternate}
+@keyframes sk{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 </style>
 </head>
 <body>
@@ -66,10 +75,10 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
   <h1>הזמנת לחם מחמצת</h1>
   <div class="sub">
     <p>רכיבים: קמח חיטה (תמיד יכלול גם חיטה מלאה), מים ומלח.</p>
-    <p id="pickup"></p>
-    <p id="price"></p>
+    <p id="pickup"><span class="sk" style="display:inline-block;width:80%;height:15px"></span></p>
+    <p id="price"><span class="sk" style="display:inline-block;width:50%;height:15px"></span></p>
   </div>
-  <div class="card" id="box"><div class="msg"><p>טוען…</p></div></div>
+  <div class="card" id="box"><div role="status" aria-label="טוען"><div class="sk" style="height:18px;width:30%;margin:14px 0 8px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:18px;width:30%;margin:16px 0 8px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:56px;margin-top:24px"></div></div></div>
 
   <div id="extra" hidden>
     <a class="pay" id="pay" target="_blank" rel="noopener">לתשלום בפייבוקס</a>
@@ -89,16 +98,21 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
 <script>
 {
   // ההזמנות, המלאי ופרטי האיסוף נשמרים ב-Google Apps Script; העמוד הזה רק מציג ושולח.
-  const API = 'https://script.google.com/macros/s/AKfycbyxYLBPy6y46EHOfEVEkCA7cJ8bAwRqlhBEg7Qtk3ISClvJM3BkmdOChgWc8g3QPf5v/exec';
   const json = res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); };
   const getState = () => fetch(API + '?api=state', { cache: 'no-store' }).then(json);
+  // המצב האחרון נשמר בדפדפן, כדי שבביקור חוזר הטופס יופיע מיד. השרת בודק מלאי בכל הזמנה בכל מקרה.
+  const CACHE = 'bread-state';
+  const saveState = s => { try { localStorage.setItem(CACHE, JSON.stringify({ at: Date.now(), s: s })); } catch (e) {} };
+  const savedState = () => { try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); return c && c.s.status === 'open' && Date.now() - c.at < 6 * 36e5 ? c.s : null; } catch (e) { return null; } };
   // text/plain כדי שהדפדפן לא ישלח בקשת preflight, ש-Apps Script לא עונה עליה
   const sendOrder = order => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(order) }).then(json);
   let state = null;
   const box = document.getElementById('box');
+  const loading = box.innerHTML;
   const KEY = 'bread-order';
   let qty = 1;
   let sliced = false;
+  let sending = false;
   const money = v => '₪' + v;
   const priceOf = isSliced => Number(isSliced ? state.priceSliced : state.priceWhole) || 0;
 
@@ -181,9 +195,10 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
     const err = document.getElementById('err');
     const go = document.getElementById('go');
     if (!name || !contact) { err.textContent = 'צריך למלא שם ודירה.'; return; }
-    go.disabled = true; go.textContent = 'שולח…'; err.textContent = '';
+    sending = true; go.disabled = true; go.textContent = 'שולח…'; err.textContent = '';
     sendOrder({ name: name, contact: contact, qty: qty, sliced: !!state.priceSliced && sliced })
       .then(res => {
+        sending = false;
         if (res.ok) {
           saveMine({ round: res.round, name: name, qty: res.qty, sliced: !!res.sliced });
           state.remaining = res.remaining;
@@ -192,7 +207,7 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
           return refresh(res.message);
         }
       })
-      .catch(() => { go.disabled = false; go.textContent = 'לנסות שוב'; err.textContent = 'משהו השתבש. אפשר לנסות שוב.'; });
+      .catch(() => { sending = false; go.disabled = false; go.textContent = 'לנסות שוב'; err.textContent = 'משהו השתבש. אפשר לנסות שוב.'; });
   }
 
   function refresh(message) {
@@ -204,10 +219,24 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
     });
   }
 
+  // מצב חדש מהשרת: מציירים מחדש רק אם משהו השתנה, ושומרים את מה שכבר הוקלד
+  function apply(s) {
+    saveState(s);
+    if (JSON.stringify(s) === JSON.stringify(state)) return;
+    const typed = ['name', 'contact'].map(id => [id, (document.getElementById(id) || {}).value || '']);
+    const focused = document.activeElement && document.activeElement.id;
+    state = s; render();
+    typed.forEach(t => { const el = document.getElementById(t[0]); if (el) el.value = t[1]; });
+    if (focused === 'name' || focused === 'contact') { const el = document.getElementById(focused); if (el) el.focus(); }
+  }
+
   function start() {
-    getState().then(s => { state = s; render(); openOnTime(); }).catch(() => {
+    const first = firstState ? firstState.then(json) : getState();
+    firstState = null;
+    first.then(s => { if (!sending) apply(s); openOnTime(); }).catch(() => {
+      if (state) return; // מוצג מצב שמור; הבדיקה הבאה תעדכן
       box.innerHTML = '<div class="msg"><h2>העמוד לא נטען</h2><p>אפשר לבדוק את החיבור ולנסות שוב.</p></div><button class="go" id="again">לנסות שוב</button>';
-      document.getElementById('again').onclick = () => { box.innerHTML = '<div class="msg"><p>טוען…</p></div>'; start(); };
+      document.getElementById('again').onclick = () => { box.innerHTML = loading; start(); };
     });
   }
 
@@ -221,11 +250,13 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
   // דף שנשאר פתוח (או שהדפדפן/וואטסאפ שחזר מהזיכרון) מתעדכן כשהמצב משתנה,
   // בלי למחוק טופס שממלאים כל עוד הסבב והמצב לא השתנו.
   function check() {
-    if (document.hidden || !state) return;
+    if (document.hidden || !state || sending) return;
     getState().then(s => {
-      if (s.status !== state.status || s.round !== state.round) { state = s; render(); }
+      if (!sending && (s.status !== state.status || s.round !== state.round)) apply(s);
     }).catch(() => {});
   }
+  state = savedState();
+  if (state) render();
   start();
   setInterval(check, 30000);
   document.addEventListener('visibilitychange', check);
