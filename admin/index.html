@@ -5,38 +5,259 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>ניהול הזמנות לחם</title>
+<title>ניהול הלחמים</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+:root{--bg:#f6efe4;--card:#fffdf9;--ink:#3a2414;--soft:#7a5a43;--crust:#a5551f;--line:#e7d9c6;--ok:#2f7a45}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f6eee2;color:#3b2516;font-family:Rubik,Arial,sans-serif}
-form{width:100%;max-width:360px;background:#fffdf8;border:1px solid #ecdfca;border-radius:20px;padding:24px}
-h1{font-size:22px;margin:0 0 16px;text-align:center}
-label{display:block;font-weight:600;margin-bottom:8px}
-input{width:100%;height:52px;border:1px solid #e3d3ba;border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:inherit}
-button{width:100%;height:54px;margin-top:16px;border:0;border-radius:12px;background:#9c4a1f;color:#fff;font:inherit;font-size:18px;font-weight:600;cursor:pointer}
-input:focus-visible,button:focus-visible{outline:3px solid #d99a6c;outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:0 0 14px}
+h2{font-size:18px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:14px;font-weight:500;background:#eee}
+.pill.open{background:#dcefe1;color:var(--ok)}.pill.soon{background:#fdf0d5;color:#8a5a00}.pill.soldout,.pill.closed{background:#efe6da;color:var(--soft)}
+.big{font-size:36px;font-weight:700;color:var(--crust)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 5px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radio{display:flex;gap:16px;margin-top:6px}.radio label{display:flex;gap:6px;align-items:center;margin:0;font-weight:400}.radio input{width:auto}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.main{background:var(--crust);color:#fff;border:0;font-weight:700;width:100%;margin-top:16px;height:50px}
+button:disabled{opacity:.6}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li .who{font-weight:500}li .meta{font-size:14px;color:var(--soft)}
+li.x .who,li.x .meta{text-decoration:line-through;opacity:.6}
+.small{font-size:14px;color:var(--soft)}
+.err{color:#b3261e;font-size:14px;min-height:1em;margin-top:8px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<form id="f">
-  <h1>ניהול הזמנות לחם</h1>
-  <label for="k">קוד ניהול</label>
-  <input id="k" type="password" dir="ltr" autocomplete="current-password" required>
-  <button>כניסה</button>
-</form>
+<main id="login" hidden>
+  <h1>ניהול הלחמים</h1>
+  <form class="card" id="lf">
+    <label for="k" style="margin-top:0">קוד ניהול</label>
+    <input id="k" type="password" dir="ltr" autocomplete="current-password">
+    <button class="main" id="enter">כניסה</button>
+    <div class="err" id="lerr" role="alert"></div>
+  </form>
+</main>
+
+<main id="loading"><h1>ניהול הלחמים</h1><div class="card"><p class="small" style="margin:0">טוען…</p></div></main>
+
+<main id="app" hidden>
+  <div class="row" style="justify-content:space-between;margin-bottom:14px"><h1 style="margin:0">ניהול הלחמים</h1><button id="out">יציאה</button></div>
+
+  <div class="card" id="now"></div>
+
+  <div class="card">
+    <h2>פתיחת אפייה חדשה</h2>
+    <form id="f" novalidate>
+      <label for="stock">כמה ככרות</label><input id="stock" type="number" inputmode="numeric" min="1" max="50" value="2">
+      <label for="title">כותרת</label><input id="title" maxlength="60" value="לחם טרי מהתנור">
+      <div class="two">
+        <div><label for="priceWhole">מחיר כיכר שלמה (₪)</label><input id="priceWhole" type="number" inputmode="decimal" min="0" value="25"></div>
+        <div><label for="priceSliced">מחיר כיכר פרוסה (₪)</label><input id="priceSliced" type="number" inputmode="decimal" min="0" value="30"></div>
+      </div>
+      <p class="small" style="margin:6px 0 0">בלי מחיר לפרוסה — השכנים לא יתבקשו לבחור.</p>
+      <label for="pickupDate">יום ושעת האיסוף</label>
+      <div class="two"><input id="pickupDate" type="date" aria-label="יום האיסוף"><input id="pickupTime" type="time" value="10:00" aria-label="שעת האיסוף"></div>
+      <label for="note">הערה לשכנים (לא חובה)</label><textarea id="note" maxlength="200" placeholder="למשל: מחמצת כוסמין. איסוף ביום שישי מ-10:00, דירה 7."></textarea>
+      <label>מתי לפתוח</label>
+      <div class="radio">
+        <label><input type="radio" name="when" value="now" checked> עכשיו</label>
+        <label><input type="radio" name="when" value="at"> בזמן מסוים</label>
+      </div>
+      <input id="openAt" type="datetime-local" style="margin-top:8px;display:none">
+      <button class="main" id="openBtn">פתיחת ההזמנות</button>
+      <div class="err" id="ferr"></div>
+      <p class="small">פתיחה חדשה מתחילה סבב חדש: המלאי מתאפס, וההזמנות הקודמות נשארות בגיליון.</p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>הלינק לשכנים</h2>
+    <div class="row"><button id="copy">העתקת הלינק</button><span class="small" id="copied"></span></div>
+    <p class="small" id="link" style="word-break:break-all;margin:10px 0 0"></p>
+  </div>
+</main>
+
 <script>
-  // הקוד לא נמצא כאן: הוא נשמר רק בדפדפן הזה, ונבדק אצל Google
+{
+  // הקוד לא נמצא כאן: הוא נשמר רק בדפדפן הזה, נשלח בתוך הבקשה (לא בכתובת) ונבדק אצל Google
   const API = 'https://script.google.com/macros/s/AKfycbyxYLBPy6y46EHOfEVEkCA7cJ8bAwRqlhBEg7Qtk3ISClvJM3BkmdOChgWc8g3QPf5v/exec';
-  const k = document.getElementById('k');
-  try { k.value = localStorage.getItem('bread-admin') || ''; } catch (e) {}
-  document.getElementById('f').onsubmit = e => {
-    e.preventDefault();
-    const code = k.value.trim();
-    if (!code) return;
-    try { localStorage.setItem('bread-admin', code); } catch (e) {}
-    location.href = API + '?admin=' + encodeURIComponent(code);
+  const SAVED = 'bread-admin';
+  let KEY = '';
+  const URL_ = "https://bread.hezibeer.co.il/";
+  let data = null;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const when = ms => new Date(ms).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const LABEL = { open: 'פתוח להזמנות', soon: 'ייפתח בקרוב', soldout: 'נגמר המלאי', closed: 'סגור' };
+  const pad = n => String(n).padStart(2, '0');
+  const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const pickupLabel = s => {
+    if (!s.pickupDate) return s.pickup || 'לא נקבע';
+    const [y, m, d] = s.pickupDate.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric' }) + (s.pickupTime ? ', ' + s.pickupTime : '');
   };
+  let editPick = false;
+  let acts = 0; // כמה פעולות נשלחו; רענון שיצא לפני פעולה לא דורס את התוצאה שלה
+  let busy = false;
+
+  async function call(fn, ...args) {
+    let r;
+    try {
+      r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ admin: KEY, fn: fn, args: args }) })).json();
+    } catch (e) { throw new Error('אין תשובה מ-Google. כדאי לרענן את העמוד לפני שמנסים שוב.'); }
+    if (r.denied) { signOut('הקוד לא נכון. אפשר לנסות שוב.'); throw new Error(r.message); }
+    if (!r.ok) throw new Error(r.message || 'שגיאה');
+    return r.data;
+  }
+  async function act(fn, ...args) {
+    if (busy) return;
+    busy = true; acts++;
+    $('now').querySelectorAll('button').forEach(b => { b.disabled = true; });
+    let err = '';
+    try { data = await call(fn, ...args); } catch (e) { err = e.message || 'שגיאה'; }
+    busy = false;
+    render();
+    $('nerr').textContent = err;
+  }
+
+  const show = id => ['login', 'loading', 'app'].forEach(x => { $(x).hidden = x !== id; });
+  function signOut(msg) {
+    KEY = ''; data = null;
+    try { localStorage.removeItem(SAVED); } catch (e) {}
+    $('k').value = ''; $('lerr').textContent = msg || ''; $('enter').disabled = false;
+    show('login');
+  }
+  async function signIn(key) {
+    KEY = key;
+    try { data = await call('adminState'); }
+    catch (e) { if (KEY) { $('k').value = key; $('lerr').textContent = e.message; show('login'); } return; }
+    try { localStorage.setItem(SAVED, key); } catch (e) {}
+    $('lerr').textContent = '';
+    fill(); render(); show('app');
+  }
+
+  function render() {
+    if (!data) return;
+    const s = data.settings, st = data.status;
+    const left = Math.max(0, s.stock - s.sold);
+    const orders = data.orders;
+    let h = '<div class="row" style="justify-content:space-between"><h2 style="margin:0">עכשיו</h2><span class="pill ' + st + '">' + LABEL[st] + '</span></div>';
+    if (s.round) {
+      h += '<p style="margin:12px 0 4px"><span class="big">' + s.sold + '</span> מתוך ' + s.stock + ' הוזמנו · נשארו ' + left + '</p>';
+      const slicedCount = orders.reduce((n, o) => n + (o.sliced && !o.cancelled ? o.qty : 0), 0);
+      if (slicedCount) h += '<p class="small" style="margin:0">לפרוס: ' + slicedCount + '</p>';
+      if (st === 'soon') h += '<p class="small" style="margin:0">ייפתח ב' + esc(when(s.openAt)) + '</p>';
+      h += '<div class="row" style="margin-top:8px"><span class="small">איסוף: ' + esc(pickupLabel(s)) + '</span>' + (editPick ? '' : '<button data-a="pick">שינוי</button>') + '</div>';
+      if (editPick) {
+        h += '<div class="two" style="margin-top:8px"><input id="pd" type="date" aria-label="יום האיסוף" value="' + esc(s.pickupDate || tomorrow()) + '">' +
+          '<input id="pt" type="time" aria-label="שעת האיסוף" value="' + esc(s.pickupTime || '10:00') + '"></div>' +
+          '<div class="row" style="margin-top:8px"><button data-a="pickSave">שמירה</button><button data-a="pickCancel">ביטול</button></div>';
+      }
+      h += '<div class="row" style="margin:12px 0"><button data-a="add">+ עוד ככר</button>' + (s.closed ? '' : '<button data-a="close">סגירה עכשיו</button>') + '</div>';
+      h += orders.length ? '<ul>' + orders.map(o =>
+        '<li class="' + (o.cancelled ? 'x' : '') + '"><div><div class="who">' + esc(o.name) + ' · ' + o.qty + (o.sliced ? ' · פרוס' : '') + '</div><div class="meta">' + esc(o.contact) + ' · ' + esc(when(o.time)) + '</div></div>' +
+        (o.cancelled ? '<span class="small">בוטל</span>' : '<button data-cancel="' + o.row + '">ביטול</button>') + '</li>').join('') + '</ul>'
+        : '<p class="small">עדיין אין הזמנות בסבב הזה.</p>';
+    } else {
+      h += '<p class="small">עוד לא נפתחה אפייה. פותחים למטה.</p>';
+    }
+    h += '<div class="err" id="nerr"></div>';
+    $('now').innerHTML = h;
+  }
+
+  $('now').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.a === 'add') act('addStock', 1);
+    if (b.dataset.a === 'close') act('closeRound');
+    if (b.dataset.a === 'pick') { editPick = true; render(); }
+    if (b.dataset.a === 'pickCancel') { editPick = false; render(); }
+    if (b.dataset.a === 'pickSave') {
+      if (!$('pd').value) { $('nerr').textContent = 'צריך לבחור יום איסוף.'; return; }
+      const opts = { pickupDate: $('pd').value, pickupTime: $('pt').value };
+      editPick = false;
+      act('setPickup', opts);
+    }
+    if (b.dataset.cancel) {
+      if (b.dataset.sure) act('cancelOrder', Number(b.dataset.cancel));
+      else { b.dataset.sure = '1'; b.textContent = 'לבטל באמת?'; }
+    }
+  });
+
+  document.querySelectorAll('input[name=when]').forEach(r => r.onchange = () => {
+    $('openAt').style.display = document.querySelector('input[name=when]:checked').value === 'at' ? 'block' : 'none';
+  });
+
+  $('f').onsubmit = async e => {
+    e.preventDefault();
+    const at = document.querySelector('input[name=when]:checked').value === 'at';
+    let openAt = 0;
+    if (at) {
+      if (!$('openAt').value) { $('ferr').textContent = 'צריך לבחור מתי לפתוח.'; return; }
+      openAt = new Date($('openAt').value).getTime();
+    }
+    if (!$('pickupDate').value) { $('ferr').textContent = 'צריך לבחור יום איסוף.'; return; }
+    $('openBtn').disabled = true; $('ferr').textContent = '';
+    acts++; editPick = false;
+    try {
+      data = await call('openRound', {
+        stock: $('stock').value, title: $('title').value,
+        priceWhole: $('priceWhole').value, priceSliced: $('priceSliced').value, note: $('note').value, pickupDate: $('pickupDate').value, pickupTime: $('pickupTime').value, openAt: openAt,
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) { $('ferr').textContent = err.message || 'שגיאה'; }
+    $('openBtn').disabled = false;
+  };
+
+  $('link').textContent = URL_;
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(URL_); $('copied').textContent = 'הועתק'; }
+    catch (e) { $('copied').textContent = 'אפשר להעתיק מהשורה למטה'; }
+  };
+
+  // ממלא את הטופס בערכים של הסבב האחרון
+  function fill() {
+    const s = data.settings;
+    if (s.round) {
+      $('title').value = s.title; $('priceWhole').value = s.priceWhole; $('priceSliced').value = s.priceSliced; $('note').value = s.note;
+      if (s.pickupTime) $('pickupTime').value = s.pickupTime;
+    }
+    $('pickupDate').value = tomorrow();
+  }
+
+  $('lf').onsubmit = async e => {
+    e.preventDefault();
+    const key = $('k').value.trim();
+    if (!key) { $('lerr').textContent = 'צריך להזין קוד.'; return; }
+    $('enter').disabled = true; $('enter').textContent = 'נכנס…'; $('lerr').textContent = '';
+    await signIn(key);
+    $('enter').disabled = false; $('enter').textContent = 'כניסה';
+  };
+  $('out').onclick = () => signOut();
+
+  let saved = '';
+  try { saved = localStorage.getItem(SAVED) || ''; } catch (e) {}
+  if (saved) signIn(saved); else show('login');
+
+  // רענון כל 30 שניות — לא בזמן עריכה, פעולה או אישור ביטול, כדי לא למחוק את מה שנבחר
+  const idle = () => data && !editPick && !busy && !document.hidden && !document.querySelector('[data-sure]');
+  setInterval(() => {
+    if (!idle()) return;
+    const at = acts;
+    call('adminState').then(d => { if (at === acts && idle()) { data = d; render(); } }).catch(() => {});
+  }, 30000);
+}
 </script>
 </body>
 </html>
