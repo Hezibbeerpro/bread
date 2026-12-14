@@ -54,7 +54,10 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
 .msg p{margin:0;color:var(--soft)}
 .done h2{color:var(--ok)}
 .note{margin-top:14px;font-size:15px;color:var(--soft);text-align:center;white-space:pre-line}
-.sub{font-size:15px}.sub p{margin:0 0 4px}.sub p:empty{display:none}
+.pick{text-align:center;margin:0 0 8px}.pick p{margin:0}.pick p:empty{display:none}
+#pickup{font-size:16px;color:var(--soft)}
+#when{font-size:22px;font-weight:700;line-height:1.3}
+.sub{font-size:15px;margin-bottom:12px}.sub p{margin:0 0 4px}.sub p:empty{display:none}
 .pay{display:flex;align-items:center;justify-content:center;height:52px;margin-top:16px;border:2px solid var(--crust);border-radius:14px;color:var(--crust);font-weight:700;text-decoration:none;background:var(--card)}
 .pay:hover{background:#fbeee2}
 .store{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 18px}
@@ -75,8 +78,10 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
   <h1>הזמנת לחם מחמצת</h1>
   <div class="sub">
     <p>רכיבים: קמח חיטה (תמיד יכלול גם חיטה מלאה), מים ומלח.</p>
-    <p id="pickup"><span class="sk" style="display:inline-block;width:80%;height:15px"></span></p>
-    <p id="price"><span class="sk" style="display:inline-block;width:50%;height:15px"></span></p>
+  </div>
+  <div class="pick">
+    <p id="pickup"><span class="sk" style="display:inline-block;width:70%;height:15px"></span></p>
+    <p id="when"><span class="sk" style="display:inline-block;width:85%;height:24px"></span></p>
   </div>
   <div class="card" id="box"><div role="status" aria-label="טוען"><div class="sk" style="height:18px;width:30%;margin:14px 0 8px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:18px;width:30%;margin:16px 0 8px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:56px;margin-top:24px"></div></div></div>
 
@@ -118,28 +123,25 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
   const saveMine = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
     const when = ms => new Date(ms).toLocaleString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-  // "מחר ב-10:00 בבוקר" / "ביום שישי (14.12) ב-18:00 בערב", מיום ושעה שנקבעו בדף הניהול
+  // "מחר, יום שלישי, אחרי 07:30 בבוקר" / "יום שישי (18.12), אחרי 10:00 בבוקר", מיום ושעה שנקבעו בדף הניהול
   function pickupWhen() {
     const [y, mo, d] = state.pickupDate.split('-').map(Number);
     const day = new Date(y, mo - 1, d), today = new Date();
     today.setHours(0, 0, 0, 0);
     const diff = Math.round((day - today) / 864e5);
-    let w = diff === 0 ? 'היום' : diff === 1 ? 'מחר' : 'ב' + day.toLocaleDateString('he-IL', { weekday: 'long' }) + ' (' + d + '.' + mo + ')';
+    const name = day.toLocaleDateString('he-IL', { weekday: 'long' });
+    let w = diff === 0 ? 'היום, ' + name : diff === 1 ? 'מחר, ' + name : name + ' (' + d + '.' + mo + ')';
     const t = state.pickupTime;
     if (t) {
       const h = Number(t.slice(0, 2));
-      w += ' ב-' + t + ' ' + (h < 12 ? 'בבוקר' : h < 16 ? 'בצהריים' : h < 19 ? 'אחר הצהריים' : 'בערב');
+      w += ', אחרי ' + t + ' ' + (h < 12 ? 'בבוקר' : h < 16 ? 'בצהריים' : h < 19 ? 'אחר הצהריים' : 'בערב');
     }
     return w;
   }
 
   function render() {
-    document.getElementById('pickup').textContent = state.pickupDate
-      ? 'תוכלו לאסוף את הכיכר מחוץ ל' + state.place + ', ' + pickupWhen() + '.'
-      : (state.pickup || '');
-    document.getElementById('price').textContent = state.priceSliced
-      ? 'כיכר שלמה ' + money(state.priceWhole) + ' · פרוסה ' + money(state.priceSliced)
-      : (state.priceWhole ? 'מחיר לכיכר: ' + money(state.priceWhole) : '');
+    document.getElementById('pickup').textContent = state.pickupDate ? 'לאיסוף מחוץ ל' + state.place : (state.pickup || '');
+    document.getElementById('when').textContent = state.pickupDate ? pickupWhen() : '';
     const note = state.note ? '<div class="note">' + esc(state.note) + '</div>' : '';
     const m = mine();
     document.getElementById('pay').href = state.payUrl;
@@ -157,6 +159,7 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
         '<form id="f" novalidate>' +
         '<label for="name">שם</label><input id="name" autocomplete="name" maxlength="60" required>' +
         '<label for="contact">דירה</label><input id="contact" maxlength="60" required>' +
+        (!state.priceSliced && state.priceWhole ? '<p class="note">מחיר לכיכר: ' + money(state.priceWhole) + '</p>' : '') +
         (state.priceSliced ? '<label>שלמה או פרוסה?</label>' +
           '<div class="tip">אני מעדיף לא לפרוס, אבל מי שרוצה בכל זאת, או שאין לו סכין לחם — אפרוס בשמחה.</div>' +
           '<div class="opts">' +
