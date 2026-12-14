@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הזמנת לחם מחמצת</title>
+<meta name="description" content="לחם מחמצת בלישה ידנית: קמח, מים ומלח. להזמנת כיכר מהאפייה הקרובה.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:url" content="https://bread.hezibeer.co.il/">
+<meta property="og:title" content="הזמנת לחם מחמצת">
+<meta property="og:description" content="לחם מחמצת בלישה ידנית: קמח, מים ומלח. להזמנת כיכר מהאפייה הקרובה.">
+<meta property="og:image" content="https://bread.hezibeer.co.il/bread.jpg">
+<meta property="og:image:width" content="672">
+<meta property="og:image:height" content="353">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6efe4;--card:#fffdf9;--ink:#3a2414;--soft:#7a5a43;--crust:#a5551f;--crust-d:#7e3d12;--line:#e7d9c6;--ok:#2f7a45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,Arial,sans-serif}
+main{max-width:440px;margin:0 auto;padding:24px 18px 48px}
+.hero{display:block;width:100%;height:auto;border-radius:20px;margin:0 0 18px;box-shadow:0 6px 20px rgba(90,50,20,.12)}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px;text-align:center}
+.sub{color:var(--soft);text-align:center;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 6px 20px rgba(90,50,20,.08)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{height:60px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.opt small{font-size:14px;color:var(--soft);font-weight:400}
+.opt[aria-pressed=true]{border:2px solid var(--crust);background:#fbeee2;font-weight:700}
+.tip{position:relative;background:#fff6ec;border:1px solid #efd3b5;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--soft)}
+/* החץ מצביע על הכפתור השמאלי (פרוסה) */
+.tip::after{content:'';position:absolute;bottom:-7px;left:calc(25% - 8.5px);width:12px;height:12px;background:#fff6ec;border-right:1px solid #efd3b5;border-bottom:1px solid #efd3b5;transform:rotate(45deg)}
+.total{margin-top:10px !important;color:var(--ink) !important;font-weight:500}
+label{display:block;font-size:15px;font-weight:500;margin:14px 0 6px}
+input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
+.qty{display:flex;align-items:center;gap:14px;justify-content:center}
+.qty button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:24px;color:var(--ink);cursor:pointer}
+.qty span{font-size:28px;font-weight:700;min-width:2ch;text-align:center}
+.go{width:100%;height:56px;margin-top:22px;border:0;border-radius:14px;background:var(--crust);color:#fff;font:inherit;font-size:19px;font-weight:700;cursor:pointer}
+.go:hover{background:var(--crust-d)}
+.go:disabled{opacity:.6;cursor:default}
+.err{color:#b3261e;font-size:15px;margin-top:12px;min-height:1em;text-align:center}
+.msg{text-align:center}
+.msg h2{font-size:22px;margin:0 0 6px}
+.msg p{margin:0;color:var(--soft)}
+.done h2{color:var(--ok)}
+.note{margin-top:14px;font-size:15px;color:var(--soft);text-align:center;white-space:pre-line}
+.sub{font-size:15px}.sub p{margin:0 0 4px}.sub p:empty{display:none}
+.pay{display:flex;align-items:center;justify-content:center;height:52px;margin-top:16px;border:2px solid var(--crust);border-radius:14px;color:var(--crust);font-weight:700;text-decoration:none;background:var(--card)}
+.pay:hover{background:#fbeee2}
+.store{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 18px}
+.store summary{cursor:pointer;font-weight:500;padding:14px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.store summary::-webkit-details-marker{display:none}
+.store summary::after{content:'+';font-size:22px;color:var(--crust);line-height:1}
+.store[open] summary::after{content:'−'}
+.store ul{margin:0;padding:0 18px 14px 0;font-size:15px;color:var(--soft)}
+.store li{margin-bottom:8px}.store b{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<main>
+  <img class="hero" width="672" height="353" alt="כיכר לחם מחמצת חצויה על קרש עץ" src="bread.jpg">
+  <h1>הזמנת לחם מחמצת</h1>
+  <div class="sub">
+    <p>רכיבים: קמח חיטה (תמיד יכלול גם חיטה מלאה), מים ומלח.</p>
+    <p id="pickup"></p>
+    <p id="price"></p>
+  </div>
+  <div class="card" id="box"><div class="msg"><p>טוען…</p></div></div>
+
+  <div id="extra" hidden>
+    <a class="pay" id="pay" target="_blank" rel="noopener">לתשלום בפייבוקס</a>
+    <details class="store">
+      <summary>איך לשמור את הלחם</summary>
+      <ul>
+        <li><b>ביומיים-שלושה הראשונים:</b> בטמפרטורת החדר, בשקית נייר או עטוף במגבת נקייה. אחרי שחותכים, מניחים את הצד החתוך על הקרש — כך הלחם לא מתייבש.</li>
+        <li><b>לא במקרר:</b> במקרר הלחם מתייבש ומתיישן מהר יותר.</li>
+        <li><b>לא בשקית ניילון סגורה:</b> הקרום מתרכך ועלול להתעפש.</li>
+        <li><b>להקפאה:</b> פורסים, מכניסים לשקית סגורה ומקפיאים עד כחודשיים. קולים את הפרוסות ישר מהמקפיא.</li>
+        <li><b>לרענון קרום:</b> מרטיבים קלות את הקרום ומחממים 5–8 דקות בתנור שחומם ל-180 מעלות.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<script>
+{
+  // ההזמנות, המלאי ופרטי האיסוף נשמרים ב-Google Apps Script; העמוד הזה רק מציג ושולח.
+  const API = 'https://script.google.com/macros/s/AKfycbyxYLBPy6y46EHOfEVEkCA7cJ8bAwRqlhBEg7Qtk3ISClvJM3BkmdOChgWc8g3QPf5v/exec';
+  const json = res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); };
+  const getState = () => fetch(API + '?api=state', { cache: 'no-store' }).then(json);
+  // text/plain כדי שהדפדפן לא ישלח בקשת preflight, ש-Apps Script לא עונה עליה
+  const sendOrder = order => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(order) }).then(json);
+  let state = null;
+  const box = document.getElementById('box');
+  const KEY = 'bread-order';
+  let qty = 1;
+  let sliced = false;
+  const money = v => '₪' + v;
+  const priceOf = isSliced => Number(isSliced ? state.priceSliced : state.priceWhole) || 0;
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const mine = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && v.round === state.round ? v : null; } catch (e) { return null; } };
+  const saveMine = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
+    const when = ms => new Date(ms).toLocaleString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  // "מחר ב-10:00 בבוקר" / "ביום שישי (14.12) ב-18:00 בערב", מיום ושעה שנקבעו בדף הניהול
+  function pickupWhen() {
+    const [y, mo, d] = state.pickupDate.split('-').map(Number);
+    const day = new Date(y, mo - 1, d), today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const diff = Math.round((day - today) / 864e5);
+    let w = diff === 0 ? 'היום' : diff === 1 ? 'מחר' : 'ב' + day.toLocaleDateString('he-IL', { weekday: 'long' }) + ' (' + d + '.' + mo + ')';
+    const t = state.pickupTime;
+    if (t) {
+      const h = Number(t.slice(0, 2));
+      w += ' ב-' + t + ' ' + (h < 12 ? 'בבוקר' : h < 16 ? 'בצהריים' : h < 19 ? 'אחר הצהריים' : 'בערב');
+    }
+    return w;
+  }
+
+  function render() {
+    document.getElementById('pickup').textContent = state.pickupDate
+      ? 'תוכלו לאסוף את הכיכר מחוץ ל' + state.place + ', ' + pickupWhen() + '.'
+      : (state.pickup || '');
+    document.getElementById('price').textContent = state.priceSliced
+      ? 'כיכר שלמה ' + money(state.priceWhole) + ' · פרוסה ' + money(state.priceSliced)
+      : (state.priceWhole ? 'מחיר לכיכר: ' + money(state.priceWhole) : '');
+    const note = state.note ? '<div class="note">' + esc(state.note) + '</div>' : '';
+    const m = mine();
+    document.getElementById('pay').href = state.payUrl;
+    document.getElementById('extra').hidden = !(m || state.status === 'open');
+
+    if (m) {
+      box.innerHTML = '<div class="msg done"><h2>איזה כיף, בתאבון</h2><p>' + (m.qty > 1 ? 'הכיכרות יחכו לך' : 'הכיכר תחכה לך') + ' מחוץ ל' + esc(state.place) + (state.pickupDate ? ', ' + pickupWhen() : '') + '</p>' +
+        (priceOf(m.sliced) ? '<p class="total">לתשלום: ' + money(m.qty * priceOf(m.sliced)) + '</p>' : '') + '</div>' + note;
+      return;
+    }
+    if (state.status === 'open') {
+      const max = state.remaining;
+      qty = Math.min(Math.max(1, qty), max);
+      box.innerHTML =
+        '<form id="f" novalidate>' +
+        '<label for="name">שם</label><input id="name" autocomplete="name" maxlength="60" required>' +
+        '<label for="contact">דירה</label><input id="contact" maxlength="60" required>' +
+        (state.priceSliced ? '<label>שלמה או פרוסה?</label>' +
+          '<div class="tip">אני מעדיף לא לפרוס, אבל מי שרוצה בכל זאת, או שאין לו סכין לחם — אפרוס בשמחה.</div>' +
+          '<div class="opts">' +
+          '<button type="button" class="opt" data-s="0" aria-pressed="' + !sliced + '">שלמה<small>' + money(state.priceWhole) + '</small></button>' +
+          '<button type="button" class="opt" data-s="1" aria-pressed="' + sliced + '">פרוסה<small>' + money(state.priceSliced) + '</small></button></div>' : '') +
+        (max > 1 ? '<label>כמה כיכרות</label><div class="qty"><button type="button" id="minus" aria-label="פחות">−</button><span id="q">' + qty + '</span><button type="button" id="plus" aria-label="יותר">+</button></div>' : '') +
+        '<button class="go" id="go">' + 'הזמן' + '</button>' +
+        '<div class="err" id="err" role="alert"></div></form>' + note;
+      if (max > 1) {
+        document.getElementById('minus').onclick = () => { qty = Math.max(1, qty - 1); document.getElementById('q').textContent = qty; };
+        document.getElementById('plus').onclick = () => { qty = Math.min(max, qty + 1); document.getElementById('q').textContent = qty; };
+      }
+      box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        sliced = b.dataset.s === '1';
+        box.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+      });
+      document.getElementById('f').onsubmit = submit;
+      return;
+    }
+    const views = {
+      soon: ['עוד רגע נפתח', 'ההזמנות ייפתחו ב' + (state.openAt ? when(state.openAt) : 'קרוב') + '.'],
+      soldout: ['הלחמים של הפעם נגמרו', 'תודה! נתראה באפייה הבאה.'],
+      closed: ['אין כרגע הזמנות פתוחות', 'הלינק ייפתח שוב לפני האפייה הבאה.'],
+    };
+    const v = views[state.status] || views.closed;
+    box.innerHTML = '<div class="msg"><h2>' + v[0] + '</h2><p>' + esc(v[1]) + '</p></div>' + note;
+  }
+
+  function submit(e) {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const contact = document.getElementById('contact').value.trim();
+    const err = document.getElementById('err');
+    const go = document.getElementById('go');
+    if (!name || !contact) { err.textContent = 'צריך למלא שם ודירה.'; return; }
+    go.disabled = true; go.textContent = 'שולח…'; err.textContent = '';
+    sendOrder({ name: name, contact: contact, qty: qty, sliced: !!state.priceSliced && sliced })
+      .then(res => {
+        if (res.ok) {
+          saveMine({ round: res.round, name: name, qty: res.qty, sliced: !!res.sliced });
+          state.remaining = res.remaining;
+          render();
+        } else {
+          return refresh(res.message);
+        }
+      })
+      .catch(() => { go.disabled = false; go.textContent = 'לנסות שוב'; err.textContent = 'משהו השתבש. אפשר לנסות שוב.'; });
+  }
+
+  function refresh(message) {
+    return getState().then(s => {
+      state = s; render();
+      const err = document.getElementById('err');
+      if (message && err) err.textContent = message;
+      else if (message) box.insertAdjacentHTML('beforeend', '<div class="err">' + esc(message) + '</div>');
+    });
+  }
+
+  function start() {
+    getState().then(s => { state = s; render(); openOnTime(); }).catch(() => {
+      box.innerHTML = '<div class="msg"><h2>העמוד לא נטען</h2><p>אפשר לבדוק את החיבור ולנסות שוב.</p></div><button class="go" id="again">לנסות שוב</button>';
+      document.getElementById('again').onclick = () => { box.innerHTML = '<div class="msg"><p>טוען…</p></div>'; start(); };
+    });
+  }
+
+  // אם הדף פתוח לפני שעת הפתיחה — מתרענן לבד כשהיא מגיעה
+  function openOnTime() {
+    if (state.status !== 'soon' || !state.openAt) return;
+    const wait = state.openAt - Date.now();
+    if (wait > 0 && wait < 864e5) setTimeout(() => refresh().catch(() => {}), wait + 1500);
+  }
+
+  // דף שנשאר פתוח (או שהדפדפן/וואטסאפ שחזר מהזיכרון) מתעדכן כשהמצב משתנה,
+  // בלי למחוק טופס שממלאים כל עוד הסבב והמצב לא השתנו.
+  function check() {
+    if (document.hidden || !state) return;
+    getState().then(s => {
+      if (s.status !== state.status || s.round !== state.round) { state = s; render(); }
+    }).catch(() => {});
+  }
+  start();
+  setInterval(check, 30000);
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('pageshow', e => { if (e.persisted) check(); });
+}
+</script>
+</body>
+</html>
