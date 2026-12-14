@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ניהול הזמנות לחם</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#f6eee2;color:#3b2516;font-family:Rubik,Arial,sans-serif}
+form{width:100%;max-width:360px;background:#fffdf8;border:1px solid #ecdfca;border-radius:20px;padding:24px}
+h1{font-size:22px;margin:0 0 16px;text-align:center}
+label{display:block;font-weight:600;margin-bottom:8px}
+input{width:100%;height:52px;border:1px solid #e3d3ba;border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:inherit}
+button{width:100%;height:54px;margin-top:16px;border:0;border-radius:12px;background:#9c4a1f;color:#fff;font:inherit;font-size:18px;font-weight:600;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:3px solid #d99a6c;outline-offset:2px}
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>ניהול הזמנות לחם</h1>
+  <label for="k">קוד ניהול</label>
+  <input id="k" type="password" dir="ltr" autocomplete="current-password" required>
+  <button>כניסה</button>
+</form>
+<script>
+  // הקוד לא נמצא כאן: הוא נשמר רק בדפדפן הזה, ונבדק אצל Google
+  const API = 'https://script.google.com/macros/s/AKfycbyxYLBPy6y46EHOfEVEkCA7cJ8bAwRqlhBEg7Qtk3ISClvJM3BkmdOChgWc8g3QPf5v/exec';
+  const k = document.getElementById('k');
+  try { k.value = localStorage.getItem('bread-admin') || ''; } catch (e) {}
+  document.getElementById('f').onsubmit = e => {
+    e.preventDefault();
+    const code = k.value.trim();
+    if (!code) return;
+    try { localStorage.setItem('bread-admin', code); } catch (e) {}
+    location.href = API + '?admin=' + encodeURIComponent(code);
+  };
+</script>
+</body>
+</html>
