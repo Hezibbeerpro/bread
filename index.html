@@ -191,10 +191,10 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
     const views = {
       soon: ['עוד רגע נפתח', 'ההזמנות ייפתחו ב' + (state.openAt ? when(state.openAt) : 'קרוב') + '.'],
       soldout: ['הלחמים של הפעם נגמרו', 'תודה! נתראה באפייה הבאה.'],
-      closed: ['אין כרגע הזמנות פתוחות', 'הלינק ייפתח שוב לפני האפייה הבאה.'],
+      closed: ['דף ההזמנות ייפתח באפייה הבאה', ''],
     };
     const v = views[state.status] || views.closed;
-    box.innerHTML = '<div class="msg"><h2>' + v[0] + '</h2><p>' + esc(v[1]) + '</p></div>' + note;
+    box.innerHTML = '<div class="msg"><h2>' + v[0] + '</h2>' + (v[1] ? '<p>' + esc(v[1]) + '</p>' : '') + '</div>' + note;
   }
 
   function submit(e) {
