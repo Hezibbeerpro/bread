@@ -35,6 +35,7 @@ li.x .who,li.x .meta{text-decoration:line-through;opacity:.6}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 li.d .who,li.d .meta{opacity:.55}
 button.done{background:#dcefe1;color:var(--ok);border-color:#b9dcc3;font-weight:500}
+a.lnk{color:var(--crust);font-weight:500;word-break:break-all}
 a.wa{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:#25d366;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
 a.wa.sent{background:#fff;color:var(--ok);border:1px solid #b9dcc3;font-weight:500}
 .small{font-size:14px;color:var(--soft)}
@@ -88,7 +89,12 @@ a.wa.sent{background:#fff;color:var(--ok);border:1px solid #b9dcc3;font-weight:5
   <div class="card">
     <h2>הלינק לשכנים</h2>
     <div class="row"><button id="copy">העתקת הלינק</button><span class="small" id="copied"></span></div>
-    <p class="small" id="link" style="word-break:break-all;margin:10px 0 0"></p>
+    <p style="margin:10px 0 0"><a id="link" class="lnk" dir="ltr" target="_blank" rel="noopener"></a></p>
+  </div>
+
+  <div class="card" id="sheetCard" hidden>
+    <h2>גיליון ההזמנות</h2>
+    <a id="sheetLink" class="lnk" target="_blank" rel="noopener">פתיחת הגיליון בגוגל</a>
   </div>
 </main>
 
@@ -181,6 +187,7 @@ a.wa.sent{background:#fff;color:var(--ok);border:1px solid #b9dcc3;font-weight:5
 
   function render() {
     if (!data) return;
+    if (data.sheetUrl) { $('sheetLink').href = data.sheetUrl; $('sheetCard').hidden = false; }
     const s = data.settings, st = data.status;
     const left = Math.max(0, s.stock - s.sold);
     const orders = data.orders;
@@ -263,6 +270,7 @@ a.wa.sent{background:#fff;color:var(--ok);border:1px solid #b9dcc3;font-weight:5
   };
 
   $('link').textContent = URL_;
+  $('link').href = URL_;
   $('copy').onclick = async () => {
     try { await navigator.clipboard.writeText(URL_); $('copied').textContent = 'הועתק'; }
     catch (e) { $('copied').textContent = 'אפשר להעתיק מהשורה למטה'; }
