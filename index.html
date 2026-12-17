@@ -48,6 +48,7 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
 .go{width:100%;height:56px;margin-top:22px;border:0;border-radius:14px;background:var(--crust);color:#fff;font:inherit;font-size:19px;font-weight:700;cursor:pointer}
 .go:hover{background:var(--crust-d)}
 .go:disabled{opacity:.6;cursor:default}
+.hint{font-weight:400;color:var(--soft);font-size:14px}
 .err{color:#b3261e;font-size:15px;margin-top:12px;min-height:1em;text-align:center}
 .msg{text-align:center}
 .msg h2{font-size:22px;margin:0 0 6px}
@@ -168,6 +169,7 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
         '<form id="f" novalidate>' +
         '<label for="name">שם</label><input id="name" autocomplete="name" maxlength="60" required>' +
         '<label for="contact">דירה</label><input id="contact" maxlength="60" required>' +
+        '<label for="phone">טלפון <span class="hint">(לעדכון בוואטסאפ כשהלחם מוכן)</span></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="20" placeholder="050-1234567">' +
         (!state.priceSliced && state.priceWhole ? '<p class="note">מחיר לכיכר: ' + money(state.priceWhole) + '</p>' : '') +
         (state.priceSliced ? '<label>שלמה או פרוסה?</label>' +
           '<div class="tip">אני מעדיף לא לפרוס, אבל מי שרוצה בכל זאת, או שאין לו סכין לחם — אפרוס בשמחה.</div>' +
@@ -197,15 +199,25 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
     box.innerHTML = '<div class="msg"><h2>' + v[0] + '</h2>' + (v[1] ? '<p>' + esc(v[1]) + '</p>' : '') + '</div>' + note;
   }
 
+  // כמו phone_ בשרת: מספר ישראלי, עם 0 או 972 בהתחלה או בלי
+  function okPhone(v) {
+    let d = v.replace(/\D/g, '');
+    if (d.indexOf('972') === 0) d = d.slice(3);
+    if (d.charAt(0) === '0') d = d.slice(1);
+    return /^[2-9]\d{7,8}$/.test(d);
+  }
+
   function submit(e) {
     e.preventDefault();
     const name = document.getElementById('name').value.trim();
     const contact = document.getElementById('contact').value.trim();
+    const phone = document.getElementById('phone').value.trim();
     const err = document.getElementById('err');
     const go = document.getElementById('go');
     if (!name || !contact) { err.textContent = 'צריך למלא שם ודירה.'; return; }
+    if (phone && !okPhone(phone)) { err.textContent = 'מספר הטלפון לא נראה נכון. אפשר גם להשאיר ריק.'; return; }
     sending = true; go.disabled = true; go.textContent = 'שולח…'; err.textContent = '';
-    sendOrder({ name: name, contact: contact, qty: qty, sliced: !!state.priceSliced && sliced })
+    sendOrder({ name: name, contact: contact, phone: phone, qty: qty, sliced: !!state.priceSliced && sliced })
       .then(res => {
         sending = false;
         if (res.ok) {
@@ -232,11 +244,11 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
   function apply(s) {
     saveState(s);
     if (JSON.stringify(s) === JSON.stringify(state)) return;
-    const typed = ['name', 'contact'].map(id => [id, (document.getElementById(id) || {}).value || '']);
+    const typed = ['name', 'contact', 'phone'].map(id => [id, (document.getElementById(id) || {}).value || '']);
     const focused = document.activeElement && document.activeElement.id;
     state = s; render();
     typed.forEach(t => { const el = document.getElementById(t[0]); if (el) el.value = t[1]; });
-    if (focused === 'name' || focused === 'contact') { const el = document.getElementById(focused); if (el) el.focus(); }
+    if (focused === 'name' || focused === 'contact' || focused === 'phone') { const el = document.getElementById(focused); if (el) el.focus(); }
   }
 
   function start() {
