@@ -156,9 +156,10 @@ a.wa.sent{background:#fff;color:var(--ok);border:1px solid #b9dcc3;font-weight:5
   const SENT = 'bread-sent';
   const sentList = () => { try { return JSON.parse(localStorage.getItem(SENT) || '{}'); } catch (e) { return {}; } };
   const sentKey = o => data.settings.round + ':' + o.row;
+  // השם הפרטי: המילה הראשונה במה שהקונה כתב
   function readyText(o) {
-    const what = o.qty > 1 ? 'הכיכרות שלך מוכנות ומחכות' : 'הלחם שלך מוכן ומחכה';
-    return 'היי ' + o.name + ', ' + what + ' לך' + (data.place ? ' מחוץ ל' + data.place : '') + ' 🍞\nבתאבון!';
+    const first = String(o.name).trim().split(/\s+/)[0];
+    return (first ? first + ", " : "") + "הלחם מוכן, ארוז ומחכה לך";
   }
   const waLink = o => 'https://wa.me/' + o.phone + '?text=' + encodeURIComponent(readyText(o));
   // 972521234567 → 052-1234567
