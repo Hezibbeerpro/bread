@@ -63,11 +63,10 @@ td.n,th.n{text-align:center;width:4.5em}
 
   function render(rounds) {
     const live = o => !o.cancelled;
-    let loaves = 0, revenue = 0, sliced = 0, bakes = 0;
+    let loaves = 0, revenue = 0, sliced = 0;
     const buyers = {};
     rounds.forEach(r => {
       const ok = r.orders.filter(live);
-      if (ok.length) bakes++;
       ok.forEach(o => {
         loaves += o.qty; revenue += o.total; if (o.sliced) sliced += o.qty;
         const k = o.name.trim().toLowerCase() + '|' + o.contact.trim();
@@ -81,21 +80,33 @@ td.n,th.n{text-align:center;width:4.5em}
     let h = '<div class="card"><div class="stats">' +
       '<div class="stat"><b>' + loaves + '</b><span>ככרות נמכרו</span></div>' +
       '<div class="stat"><b>' + money(revenue) + '</b><span>הכנסה</span></div>' +
-      '<div class="stat"><b>' + bakes + '</b><span>אפיות עם הזמנות</span></div>' +
+      '<div class="stat"><b>@@DAYS@@</b><span>ימי איסוף</span></div>' +
       '<div class="stat"><b>' + people.length + '</b><span>קונים' + (again ? ', ' + again + ' חזרו' : '') + '</span></div>' +
       '</div>' + (sliced ? '<p class="small" style="margin:10px 0 0">פרוסות: ' + sliced + ' מתוך ' + loaves + '</p>' : '') +
       '<p class="small" style="margin:6px 0 0">בלי הזמנות שבוטלו.</p></div>';
 
-    h += '<div class="card"><h2>לפי אפייה</h2>';
-    if (!rounds.length) h += '<p class="small" style="margin:0">עדיין אין הזמנות.</p>';
-    rounds.forEach(r => {
-      const ok = r.orders.filter(live), gone = r.orders.length - ok.length;
+    // לפי יום האיסוף: כמה אפיות לאותו יום מתאחדות לשורה אחת.
+    // הזמנה בלי יום איסוף רשום (מלפני שנשמר) נכנסת ליום שבו האפייה נפתחה, עם הערה.
+    const days = {};
+    rounds.forEach(r => r.orders.forEach(o => {
+      const pd = o.pickupDate || r.pickupDate;
+      const opened = new Date(r.openedAt), k = pd || opened.getFullYear() + '-' + String(opened.getMonth() + 1).padStart(2, '0') + '-' + String(opened.getDate()).padStart(2, '0');
+      const d = days[k] || (days[k] = { date: k, guessed: false, orders: [] });
+      if (!pd) d.guessed = true;
+      d.orders.push(o);
+    }));
+    const list = Object.values(days).sort((a, b) => b.date.localeCompare(a.date));
+    h = h.replace('@@DAYS@@', list.filter(d => d.orders.some(live)).length);
+    h += '<div class="card"><h2>לפי יום איסוף</h2>';
+    if (!list.length) h += '<p class="small" style="margin:0">עדיין אין הזמנות.</p>';
+    list.forEach(d => {
+      const ok = d.orders.filter(live), gone = d.orders.length - ok.length;
       const n = ok.reduce((a, o) => a + o.qty, 0), sum = ok.reduce((a, o) => a + o.total, 0);
-      const title = r.pickupDate ? 'איסוף ' + day(dateOf(r.pickupDate)) : 'נפתחה ' + day(new Date(r.openedAt));
-      h += '<details><summary><span class="t">' + esc(title) + '</span><span class="m">' + n + ' ככרות · ' + money(sum) + (gone ? ' · ' + gone + ' בוטלו' : '') + '</span></summary><ul>' +
-        r.orders.map(o => '<li class="' + (o.cancelled ? 'x' : '') + '"><span>' + esc(o.name) + ' · דירה ' + esc(o.contact) + '</span><span class="s">' + o.qty + (o.sliced ? ' פרוס' : '') + ' · ' + money(o.total) + (o.delivered ? ' · נמסר ✓' : '') + '</span></li>').join('') +
+      h += '<details><summary><span class="t">' + esc(day(dateOf(d.date))) + (d.guessed ? ' *' : '') + '</span><span class="m">' + n + ' ככרות · ' + money(sum) + (gone ? ' · ' + gone + ' בוטלו' : '') + '</span></summary><ul>' +
+        d.orders.map(o => '<li class="' + (o.cancelled ? 'x' : '') + '"><span>' + esc(o.name) + ' · דירה ' + esc(o.contact) + '</span><span class="s">' + o.qty + (o.sliced ? ' פרוס' : '') + ' · ' + money(o.total) + (o.delivered ? ' · נמסר ✓' : '') + '</span></li>').join('') +
         '</ul></details>';
     });
+    if (list.some(d => d.guessed)) h += '<p class="small" style="margin:8px 0 0">* יום האיסוף לא נרשם, ומוצג היום שבו נפתחו ההזמנות. אפשר לתקן בעמודה "איסוף" בגיליון.</p>';
     h += '</div>';
 
     if (people.length) {
