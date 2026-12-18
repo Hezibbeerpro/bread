@@ -20,7 +20,9 @@
   let firstState = fetch(API + '?api=state', { cache: 'no-store' });
   firstState.catch(() => {});
 </script>
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6efe4;--card:#fffdf9;--ink:#3a2414;--soft:#7a5a43;--crust:#a5551f;--crust-d:#7e3d12;--line:#e7d9c6;--ok:#2f7a45}
@@ -68,14 +70,21 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
 .store[open] summary::after{content:'−'}
 .store ul{margin:0;padding:0 18px 14px 0;font-size:15px;color:var(--soft)}
 .store li{margin-bottom:8px}.store b{color:var(--ink);font-weight:500}
-.sk{border-radius:12px;background:#efe4d3;animation:sk 1.2s ease-in-out infinite alternate}
-@keyframes sk{to{opacity:.45}}
-@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.sk{border-radius:12px;background:linear-gradient(100deg,#efe4d3 30%,#f8f0e4 50%,#efe4d3 70%) 0 0/300% 100%;animation:sk 1.6s ease-in-out infinite}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+.hero{background:#e9dccb;opacity:0;transition:opacity .6s ease}
+.hero.ok{opacity:1}
+.in{animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.slow{margin:16px 0 0;text-align:center;font-size:15px;color:var(--soft);opacity:0;animation:appear .5s ease 2.5s forwards}
+@keyframes appear{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sk,.in{animation:none}.hero{transition:none}.slow{animation-duration:0s}}
 </style>
 </head>
 <body>
 <main>
-  <img class="hero" width="672" height="353" alt="כיכר לחם מחמצת חצויה על קרש עץ" src="bread.jpg">
+  <img class="hero" width="672" height="353" alt="כיכר לחם מחמצת חצויה על קרש עץ" src="bread.jpg" fetchpriority="high" onload="this.classList.add('ok')" onerror="this.classList.add('ok')">
+  <noscript><style>.hero{opacity:1}</style></noscript>
   <h1>הזמנת לחם מחמצת</h1>
   <div class="sub">
     <p>רכיבים: קמח חיטה וכוסמין (בשילוב קמחים מלאים), מים ומלח.</p>
@@ -84,7 +93,7 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
     <p id="when"><span class="sk" style="display:inline-block;width:85%;height:24px"></span></p>
     <p id="pickup"><span class="sk" style="display:inline-block;width:70%;height:15px"></span></p>
   </div>
-  <div class="card" id="box"><div role="status" aria-label="טוען"><div class="sk" style="height:18px;width:30%;margin:14px 0 8px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:18px;width:30%;margin:16px 0 8px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:56px;margin-top:24px"></div></div></div>
+  <div class="card" id="box"><div role="status" aria-label="טוען"><div class="sk" style="height:18px;width:30%;margin:14px 0 8px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:18px;width:30%;margin:16px 0 8px"></div><div class="sk" style="height:52px"></div><div class="sk" style="height:56px;margin-top:24px"></div><p class="slow">רגע, בודקים כמה ככרות נשארו…</p></div></div>
 
   <div id="extra" hidden>
     <a class="pay" id="pay" target="_blank" rel="noopener">לתשלום בפייבוקס</a>
@@ -149,7 +158,15 @@ input:focus{outline:3px solid #e9b98f;border-color:var(--crust)}
     });
   }
 
+  let lastView = '';
+  const fadeIn = el => { if (!el) return; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
   function render() {
+    draw();
+    const view = (mine() ? 'done:' : '') + state.status;
+    if (view !== lastView) { lastView = view; fadeIn(box); fadeIn(document.querySelector('.pick')); }
+  }
+
+  function draw() {
     document.getElementById('pickup').textContent = state.status === 'closed' ? '' : state.pickupDate ? 'מחוץ ל' + state.place : (state.pickup || '');
     showWhen();
     const note = state.note ? '<div class="note">' + esc(state.note) + '</div>' : '';

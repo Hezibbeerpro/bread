@@ -6,6 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>היסטוריית הזמנות</title>
+<script>
+  // הבקשה הראשונה יוצאת כבר כאן, עם הקוד השמור בדפדפן, כי Google הוא החלק האיטי
+  window.early = (() => { try { const k = localStorage.getItem('bread-admin'); if (!k) return null;
+    const p = fetch('https://script.google.com/macros/s/AKfycbyxYLBPy6y46EHOfEVEkCA7cJ8bAwRqlhBEg7Qtk3ISClvJM3BkmdOChgWc8g3QPf5v/exec', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ admin: k, fn: 'orderHistory', args: [] }) }).then(r => r.json());
+    p.catch(() => {}); return { key: k, p: p }; } catch (e) { return null; } })();
+</script>
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6efe4;--card:#fffdf9;--ink:#3a2414;--soft:#7a5a43;--crust:#a5551f;--line:#e7d9c6;--ok:#2f7a45}
@@ -39,12 +47,18 @@ th{font-size:13px;font-weight:500;color:var(--soft);text-align:right;padding:0 0
 td{padding:7px 0;border-top:1px solid var(--line)}
 td.n,th.n{text-align:center;width:4.5em}
 .err{color:#b3261e}
+.sk{border-radius:10px;background:linear-gradient(100deg,#efe4d3 30%,#f8f0e4 50%,#efe4d3 70%) 0 0/300% 100%;animation:sk 1.6s ease-in-out infinite}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+.in{animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.sk,.in{animation:none}}
+
 </style>
 </head>
 <body>
 <main>
   <div class="row" style="margin-bottom:14px"><h1>היסטוריית הזמנות</h1><a class="back" href="../">חזרה לניהול</a></div>
-  <div id="out"><div class="card"><p class="small" style="margin:0">טוען…</p></div></div>
+  <div id="out"><div class="card" role="status" aria-label="טוען"><div class="stats"><div class="sk" style="height:76px"></div><div class="sk" style="height:76px"></div><div class="sk" style="height:76px"></div><div class="sk" style="height:76px"></div></div></div><div class="card"><div class="sk" style="height:22px;width:40%;margin-bottom:16px"></div><div class="sk" style="height:18px;margin-bottom:14px"></div><div class="sk" style="height:18px;margin-bottom:14px"></div><div class="sk" style="height:18px"></div></div></div>
 </main>
 <script>
 {
@@ -115,11 +129,11 @@ td.n,th.n{text-align:center;width:4.5em}
         '</tbody></table></div>';
     }
     $('out').innerHTML = h;
+    $('out').classList.add('in');
   }
 
   if (!key) fail('צריך להיכנס קודם בעמוד הניהול.');
-  else fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ admin: key, fn: 'orderHistory', args: [] }) })
-    .then(r => r.json())
+  else (window.early && window.early.key === key ? window.early.p : fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ admin: key, fn: 'orderHistory', args: [] }) }).then(r => r.json()))
     .then(r => r.ok ? render(r.data.rounds) : fail(r.denied ? 'הקוד השמור לא נכון. צריך להיכנס שוב בעמוד הניהול.' : (r.message || 'שגיאה')))
     .catch(() => fail('אין תשובה מ-Google. אפשר לרענן את העמוד.'));
 }

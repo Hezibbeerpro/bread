@@ -6,6 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>ניהול הלחמים</title>
+<script>
+  // הבקשה הראשונה יוצאת כבר כאן, עם הקוד השמור בדפדפן, כי Google הוא החלק האיטי
+  window.early = (() => { try { const k = localStorage.getItem('bread-admin'); if (!k) return null;
+    const p = fetch('https://script.google.com/macros/s/AKfycbyxYLBPy6y46EHOfEVEkCA7cJ8bAwRqlhBEg7Qtk3ISClvJM3BkmdOChgWc8g3QPf5v/exec', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ admin: k, fn: 'adminState', args: [] }) }).then(r => r.json());
+    p.catch(() => {}); return { key: k, p: p }; } catch (e) { return null; } })();
+</script>
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6efe4;--card:#fffdf9;--ink:#3a2414;--soft:#7a5a43;--crust:#a5551f;--line:#e7d9c6;--ok:#2f7a45}
@@ -41,6 +49,12 @@ a.wa.sent{background:#fff;color:var(--ok);border:1px solid #b9dcc3;font-weight:5
 .small{font-size:14px;color:var(--soft)}
 .err{color:#b3261e;font-size:14px;min-height:1em;margin-top:8px}
 [hidden]{display:none!important}
+.sk{border-radius:10px;background:linear-gradient(100deg,#efe4d3 30%,#f8f0e4 50%,#efe4d3 70%) 0 0/300% 100%;animation:sk 1.6s ease-in-out infinite}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+.in{animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.sk,.in{animation:none}}
+
 </style>
 </head>
 <body>
@@ -54,7 +68,7 @@ a.wa.sent{background:#fff;color:var(--ok);border:1px solid #b9dcc3;font-weight:5
   </form>
 </main>
 
-<main id="loading"><h1>ניהול הלחמים</h1><div class="card"><p class="small" style="margin:0">טוען…</p></div></main>
+<main id="loading"><h1>ניהול הלחמים</h1><div class="card" role="status" aria-label="טוען"><div class="sk" style="height:22px;width:45%;margin-bottom:14px"></div><div class="sk" style="height:16px;width:80%;margin-bottom:10px"></div><div class="sk" style="height:16px;width:65%;margin-bottom:18px"></div><div class="sk" style="height:44px"></div></div><div class="card"><div class="sk" style="height:22px;width:55%;margin-bottom:14px"></div><div class="sk" style="height:44px;margin-bottom:10px"></div><div class="sk" style="height:44px"></div></div></main>
 
 <main id="app" hidden>
   <div class="row" style="justify-content:space-between;margin-bottom:14px"><h1 style="margin:0">ניהול הלחמים</h1><button id="out">יציאה</button></div>
@@ -147,7 +161,7 @@ a.wa.sent{background:#fff;color:var(--ok);border:1px solid #b9dcc3;font-weight:5
     $('nerr').textContent = err;
   }
 
-  const show = id => ['login', 'loading', 'app'].forEach(x => { $(x).hidden = x !== id; });
+  const show = id => ['login', 'loading', 'app'].forEach(x => { $(x).hidden = x !== id; if (x === id && id !== 'loading') { $(x).classList.remove('in'); void $(x).offsetWidth; $(x).classList.add('in'); } });
   function signOut(msg) {
     KEY = ''; data = null;
     try { localStorage.removeItem(SAVED); } catch (e) {}
@@ -156,7 +170,17 @@ a.wa.sent{background:#fff;color:var(--ok);border:1px solid #b9dcc3;font-weight:5
   }
   async function signIn(key) {
     KEY = key;
-    try { data = await call('adminState'); }
+    // התשובה לבקשה שיצאה מה-head, אם היא עם אותו קוד
+    const pre = window.early && window.early.key === key ? window.early.p : null;
+    window.early = null;
+    try {
+      if (pre) {
+        const r = await pre.catch(() => { throw new Error('אין תשובה מ-Google. כדאי לרענן את העמוד לפני שמנסים שוב.'); });
+        if (r.denied) { signOut('הקוד לא נכון. אפשר לנסות שוב.'); return; }
+        if (!r.ok) throw new Error(r.message || 'שגיאה');
+        data = r.data;
+      } else data = await call('adminState');
+    }
     catch (e) { if (KEY) { $('k').value = key; $('lerr').textContent = e.message; show('login'); } return; }
     try { localStorage.setItem(SAVED, key); } catch (e) {}
     $('lerr').textContent = '';
