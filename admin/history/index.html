@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>היסטוריית הזמנות</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6efe4;--card:#fffdf9;--ink:#3a2414;--soft:#7a5a43;--crust:#a5551f;--line:#e7d9c6;--ok:#2f7a45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:0}
+h2{font-size:18px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+a.back{color:var(--crust);font-weight:500;text-decoration:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:26px;color:var(--crust);line-height:1.2}
+.stat span{font-size:14px;color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+details{border-top:1px solid var(--line)}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;list-style:none;padding:12px 0;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';color:var(--crust);font-size:20px;line-height:1}
+details[open] summary::after{content:'−'}
+summary .t{font-weight:500}
+summary .m{font-size:14px;color:var(--soft);flex:1;text-align:left}
+ul{list-style:none;margin:0;padding:0 0 12px}
+li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:15px}
+li .s{color:var(--soft);font-size:14px;white-space:nowrap}
+li.x{opacity:.5;text-decoration:line-through}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:500;color:var(--soft);text-align:right;padding:0 0 6px}
+td{padding:7px 0;border-top:1px solid var(--line)}
+td.n,th.n{text-align:center;width:4.5em}
+.err{color:#b3261e}
+</style>
+</head>
+<body>
+<main>
+  <div class="row" style="margin-bottom:14px"><h1>היסטוריית הזמנות</h1><a class="back" href="../">חזרה לניהול</a></div>
+  <div id="out"><div class="card"><p class="small" style="margin:0">טוען…</p></div></div>
+</main>
+<script>
+{
+  // אותו קוד ניהול שנשמר בדפדפן בעמוד הניהול. הנתונים מגיעים מ-Google רק איתו.
+  const API = 'https://script.google.com/macros/s/AKfycbyxYLBPy6y46EHOfEVEkCA7cJ8bAwRqlhBEg7Qtk3ISClvJM3BkmdOChgWc8g3QPf5v/exec';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = n => '₪' + Math.round(n).toLocaleString('he-IL');
+  const day = d => d.toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  const dateOf = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const key = (() => { try { return localStorage.getItem('bread-admin') || ''; } catch (e) { return ''; } })();
+
+  function fail(msg) {
+    $('out').innerHTML = '<div class="card"><p class="err" style="margin:0 0 8px">' + esc(msg) + '</p><a class="back" href="../">לעמוד הניהול</a></div>';
+  }
+
+  function render(rounds) {
+    const live = o => !o.cancelled;
+    let loaves = 0, revenue = 0, sliced = 0, bakes = 0;
+    const buyers = {};
+    rounds.forEach(r => {
+      const ok = r.orders.filter(live);
+      if (ok.length) bakes++;
+      ok.forEach(o => {
+        loaves += o.qty; revenue += o.total; if (o.sliced) sliced += o.qty;
+        const k = o.name.trim().toLowerCase() + '|' + o.contact.trim();
+        const b = buyers[k] || (buyers[k] = { name: o.name.trim(), contact: o.contact.trim(), orders: 0, loaves: 0, last: 0 });
+        b.orders++; b.loaves += o.qty; b.last = Math.max(b.last, o.time);
+      });
+    });
+    const people = Object.values(buyers).sort((a, b) => b.loaves - a.loaves || b.last - a.last);
+    const again = people.filter(b => b.orders > 1).length;
+
+    let h = '<div class="card"><div class="stats">' +
+      '<div class="stat"><b>' + loaves + '</b><span>ככרות נמכרו</span></div>' +
+      '<div class="stat"><b>' + money(revenue) + '</b><span>הכנסה</span></div>' +
+      '<div class="stat"><b>' + bakes + '</b><span>אפיות עם הזמנות</span></div>' +
+      '<div class="stat"><b>' + people.length + '</b><span>קונים' + (again ? ', ' + again + ' חזרו' : '') + '</span></div>' +
+      '</div>' + (sliced ? '<p class="small" style="margin:10px 0 0">פרוסות: ' + sliced + ' מתוך ' + loaves + '</p>' : '') +
+      '<p class="small" style="margin:6px 0 0">בלי הזמנות שבוטלו.</p></div>';
+
+    h += '<div class="card"><h2>לפי אפייה</h2>';
+    if (!rounds.length) h += '<p class="small" style="margin:0">עדיין אין הזמנות.</p>';
+    rounds.forEach(r => {
+      const ok = r.orders.filter(live), gone = r.orders.length - ok.length;
+      const n = ok.reduce((a, o) => a + o.qty, 0), sum = ok.reduce((a, o) => a + o.total, 0);
+      const title = r.pickupDate ? 'איסוף ' + day(dateOf(r.pickupDate)) : 'נפתחה ' + day(new Date(r.openedAt));
+      h += '<details><summary><span class="t">' + esc(title) + '</span><span class="m">' + n + ' ככרות · ' + money(sum) + (gone ? ' · ' + gone + ' בוטלו' : '') + '</span></summary><ul>' +
+        r.orders.map(o => '<li class="' + (o.cancelled ? 'x' : '') + '"><span>' + esc(o.name) + ' · דירה ' + esc(o.contact) + '</span><span class="s">' + o.qty + (o.sliced ? ' פרוס' : '') + ' · ' + money(o.total) + (o.delivered ? ' · נמסר ✓' : '') + '</span></li>').join('') +
+        '</ul></details>';
+    });
+    h += '</div>';
+
+    if (people.length) {
+      h += '<div class="card"><h2>קונים</h2><table><thead><tr><th>שם</th><th class="n">הזמנות</th><th class="n">ככרות</th></tr></thead><tbody>' +
+        people.map(b => '<tr><td>' + esc(b.name) + ' <span class="small" style="white-space:nowrap">· דירה ' + esc(b.contact) + '</span></td><td class="n">' + b.orders + '</td><td class="n">' + b.loaves + '</td></tr>').join('') +
+        '</tbody></table></div>';
+    }
+    $('out').innerHTML = h;
+  }
+
+  if (!key) fail('צריך להיכנס קודם בעמוד הניהול.');
+  else fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ admin: key, fn: 'orderHistory', args: [] }) })
+    .then(r => r.json())
+    .then(r => r.ok ? render(r.data.rounds) : fail(r.denied ? 'הקוד השמור לא נכון. צריך להיכנס שוב בעמוד הניהול.' : (r.message || 'שגיאה')))
+    .catch(() => fail('אין תשובה מ-Google. אפשר לרענן את העמוד.'));
+}
+</script>
+</body>
+</html>
